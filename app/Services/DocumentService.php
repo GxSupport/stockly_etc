@@ -935,13 +935,15 @@ class DocumentService
     public function getHistory(): array
     {
         try {
-            // Get document history from priority records or similar source
+            // Tugallangan aktda oxirgi bosqich (buxgalter) ham tasdiqlangan — u ham tarixga kiradi
+            $currentOrdering = $this->document->is_finished ? PHP_INT_MAX : ($this->priority->ordering ?? 5);
+
             $history = DocumentPriority::query()->where('document_id', $this->document->id)
                 ->with('user_info')
-                ->where(function ($query) {
-                    $query->where(function ($query1) {
+                ->where(function ($query) use ($currentOrdering) {
+                    $query->where(function ($query1) use ($currentOrdering) {
                         $query1->where('is_active', true)
-                            ->where('ordering', '<', $this->priority->ordering ?? 5);
+                            ->where('ordering', '<', $currentOrdering);
                     })->orWhere(function ($query) {
                         $query->where('is_active', false);
                     });

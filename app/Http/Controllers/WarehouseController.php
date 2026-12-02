@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Product\ProductListRequest;
+use App\Http\Requests\SetActiveRequest;
 use App\Http\Requests\Warehouse\StoreWarehouseRequest;
 use App\Models\Warehouse;
 use App\Services\ProductService;
 use App\Services\WarehouseService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -116,5 +118,12 @@ class WarehouseController extends Controller
         return redirect()
             ->route('warehouses.index')
             ->with('success', 'Склад успешно создан');
+    }
+
+    public function setActive(SetActiveRequest $request, Warehouse $warehouse): RedirectResponse
+    {
+        $warehouse->update(['is_active' => $request->boolean('is_active')]);
+
+        return back();
     }
 }

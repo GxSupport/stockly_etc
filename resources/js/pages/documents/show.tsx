@@ -263,7 +263,7 @@ export default function ShowDocument({ document, mainToolName = null, history = 
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 {/* Print Button */}
                 <div className="print:hidden mx-auto flex w-full max-w-4xl justify-end">
-                    {document.is_finished && (
+                    {!!document.is_finished && (
                         <Button onClick={handlePrint} variant="default" className="gap-2">
                             <Printer className="h-4 w-4" />
                             Сохранить
@@ -273,7 +273,7 @@ export default function ShowDocument({ document, mainToolName = null, history = 
 
                 {/* Document View Container */}
                 {/* Rad etish sababi — qaytarilgan aktda muallifga aniq ko'rinishi kerak (issue #32) */}
-                {document.is_returned && lastReturnNote && (
+                {!!document.is_returned && lastReturnNote && (
                     <div className="print:hidden mx-auto w-full max-w-4xl rounded-lg border border-red-300 bg-red-50 p-4 text-sm dark:border-red-800 dark:bg-red-950/40">
                         <div className="mb-1 font-semibold text-red-800 dark:text-red-200">Документ возвращён (Отказ)</div>
                         <div className="text-red-900 dark:text-red-100">

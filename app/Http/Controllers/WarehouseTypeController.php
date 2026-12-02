@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SetActiveRequest;
 use App\Http\Requests\WarehouseType\StoreWarehouseTypeRequest;
+use App\Models\WarehouseType;
 use App\Services\WarehouseTypeService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -40,5 +43,12 @@ class WarehouseTypeController extends Controller
         return redirect()
             ->route('warehouse-types.index')
             ->with('success', 'Тип склада успешно создан!');
+    }
+
+    public function setActive(SetActiveRequest $request, WarehouseType $warehouseType): RedirectResponse
+    {
+        $warehouseType->update(['is_active' => $request->boolean('is_active')]);
+
+        return back();
     }
 }

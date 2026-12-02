@@ -64,6 +64,7 @@ class DocumentTypeController extends Controller
             'title' => 'required|string|max:255',
             'workflow_type' => 'required|integer|in:1,2',
             'requires_deputy_approval' => 'boolean',
+            'is_active' => 'sometimes|boolean',
         ]);
 
         // If workflow_type is direct (2), deputy approval should be false

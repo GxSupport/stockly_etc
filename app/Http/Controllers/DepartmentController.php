@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Department\StoreDepartmentRequest;
+use App\Http\Requests\SetActiveRequest;
+use App\Models\DepList;
 use App\Services\DepListService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -11,9 +14,7 @@ class DepartmentController extends Controller
 {
     public function __construct(
         protected DepListService $depListService
-    )
-    {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -28,7 +29,7 @@ class DepartmentController extends Controller
             'total' => $list['total'],
             'page' => $list['page'],
             'perPage' => $list['perPage'],
-            'search' => $request->input('search', null)
+            'search' => $request->input('search', null),
         ]);
     }
 
@@ -40,11 +41,18 @@ class DepartmentController extends Controller
     public function store(StoreDepartmentRequest $request)
     {
         $data = $request->validated();
-        
+
         $this->depListService->create($data);
-        
+
         return redirect()
             ->route('departments.index')
             ->with('success', 'Отдел успешно создан');
+    }
+
+    public function setActive(SetActiveRequest $request, DepList $department): RedirectResponse
+    {
+        $department->update(['is_active' => $request->boolean('is_active')]);
+
+        return back();
     }
 }
