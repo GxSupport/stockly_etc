@@ -80,8 +80,65 @@ searchForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 search.form = searchForm
 
+/**
+* @see \App\Http\Controllers\WarehouseController::refresh
+* @see app/Http/Controllers/WarehouseController.php:52
+* @route '/api/warehouses/refresh'
+*/
+export const refresh = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: refresh.url(options),
+    method: 'post',
+})
+
+refresh.definition = {
+    methods: ["post"],
+    url: '/api/warehouses/refresh',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\WarehouseController::refresh
+* @see app/Http/Controllers/WarehouseController.php:52
+* @route '/api/warehouses/refresh'
+*/
+refresh.url = (options?: RouteQueryOptions) => {
+    return refresh.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\WarehouseController::refresh
+* @see app/Http/Controllers/WarehouseController.php:52
+* @route '/api/warehouses/refresh'
+*/
+refresh.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: refresh.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\WarehouseController::refresh
+* @see app/Http/Controllers/WarehouseController.php:52
+* @route '/api/warehouses/refresh'
+*/
+const refreshForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: refresh.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\WarehouseController::refresh
+* @see app/Http/Controllers/WarehouseController.php:52
+* @route '/api/warehouses/refresh'
+*/
+refreshForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: refresh.url(options),
+    method: 'post',
+})
+
+refresh.form = refreshForm
+
 const warehouses = {
     search: Object.assign(search, search),
+    refresh: Object.assign(refresh, refresh),
 }
 
 export default warehouses

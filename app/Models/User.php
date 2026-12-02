@@ -45,6 +45,15 @@ class User extends Authenticatable
     }
 
     /**
+     * Yangi xodim bazadagi kabi faol holatda yaratiladi.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_active' => 1,
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>

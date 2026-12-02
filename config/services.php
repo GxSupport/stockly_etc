@@ -32,8 +32,8 @@ return [
     ],
 
     'one_c' => [
-        'base_url' => env('ONE_C_BASE_URL', 'http://89.236.216.12:8083'),
-        'basic_auth' => env('ONE_C_BASIC_AUTH', 'aHR0cGJvdDpodHRwYm90'),
+        'base_url' => env('ONE_C_BASE_URL'),
+        'basic_auth' => env('ONE_C_BASIC_AUTH'),
     ],
 
     'slack' => [

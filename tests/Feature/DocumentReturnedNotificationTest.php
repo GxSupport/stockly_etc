@@ -93,7 +93,7 @@ function createRejectedDocument(array $fx, string $number = '2026/32001'): Docum
     test()->actingAs($fx['frp']);
     test()->post(route('documents.store'), returnedPayload($fx['type'], $number))->assertSessionMissing('error');
     $document = Documents::where('number', $number)->where('type', $fx['type']->id)->firstOrFail();
-    test()->postJson(route('documents.send-to-next', $document->id))->assertOk();
+    approveDocumentWithOtp($document->id)->assertOk();
 
     test()->actingAs($fx['boss']);
     (new DocumentService($document->id))->rejectDocument('Не хватает данных по товару');
@@ -165,7 +165,7 @@ test('resending a returned act clears is_returned, resolves the return record an
     $this->put(route('documents.update', $document->id), returnedPayload($fx['type'], '2026/32001'))
         ->assertRedirect(route('documents.index'))
         ->assertSessionMissing('error');
-    $this->postJson(route('documents.send-to-next', $document->id))->assertOk();
+    approveDocumentWithOtp($document->id)->assertOk();
 
     $document->refresh();
     expect((int) $document->is_returned)->toBe(0);

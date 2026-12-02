@@ -6,6 +6,14 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRequest extends FormRequest
 {
+    /**
+     * Administrator rolini faqat Administrator bera oladi.
+     */
+    public function authorize(): bool
+    {
+        return $this->input('type') !== 'admin' || $this->user()?->type === 'admin';
+    }
+
     public function rules(): array
     {
         return [

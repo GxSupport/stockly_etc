@@ -14,6 +14,13 @@ class UpdateRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Telefon, rol va skladni faqat Administrator o'zgartiradi — boshqalardan kelgan qiymat tashlab yuboriladi
+        if ($this->user()?->type !== 'admin') {
+            $this->getInputSource()->remove('phone');
+            $this->getInputSource()->remove('type');
+            $this->getInputSource()->remove('warehouse_id');
+        }
+
         if ($this->has('is_active')) {
             $this->merge([
                 'is_active' => filter_var($this->is_active, FILTER_VALIDATE_BOOLEAN),

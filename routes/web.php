@@ -72,10 +72,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/{id}', [DocumentController::class, 'show'])->name('documents.show');
         Route::post('/get-composition', [DocumentController::class, 'getComposition'])->name('documents.get-composition');
         Route::get('/{id}/check-sms', [DocumentController::class, 'checkSmsRequired'])->name('documents.check-sms');
-        Route::post('/send-otp', [DocumentController::class, 'sendOtp'])->name('documents.send-otp');
+        Route::post('/send-otp', [DocumentController::class, 'sendOtp'])->middleware('throttle:6,1')->name('documents.send-otp');
         Route::post('/{id}/confirm-code', [DocumentController::class, 'confirmCode'])->name('documents.confirm-code');
         Route::post('/{id}/reject-code', [DocumentController::class, 'rejectCode'])->name('documents.reject-code');
-        Route::post('/{id}/send-to-next', [DocumentController::class, 'sendToNext'])->name('documents.send-to-next');
     });
 
     Route::prefix('user-guides')->group(function () {
@@ -89,12 +88,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('api/basic-resources')->group(function () {
         Route::get('/search', [BasicResourceController::class, 'search'])->name('api.basic-resources.search');
-        Route::post('/refresh', [BasicResourceController::class, 'refresh'])->name('api.basic-resources.refresh');
+        Route::post('/refresh', [BasicResourceController::class, 'refresh'])->middleware('management')->name('api.basic-resources.refresh');
     });
 
     Route::prefix('api/warehouses')->group(function () {
         Route::get('/search', [WarehouseController::class, 'search'])->name('api.warehouses.search');
-        Route::post('/refresh', [WarehouseController::class, 'refresh'])->name('api.warehouses.refresh');
+        Route::post('/refresh', [WarehouseController::class, 'refresh'])->middleware('management')->name('api.warehouses.refresh');
         Route::get('/{warehouse}/products', [WarehouseController::class, 'products'])->name('warehouses.products');
     });
 

@@ -1,5 +1,9 @@
 <?php
 
+use App\Services\DocumentOtpService;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,7 +15,7 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
+pest()->extend(TestCase::class)
  // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
 
@@ -41,7 +45,20 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Joriy foydalanuvchi nomidan aktni Telegram kodi bilan tasdiqlaydi (haqiqiy oqim: send-otp → confirm-code).
+ */
+function approveDocumentWithOtp(int $documentId): TestResponse
 {
-    // ..
+    test()->startSession();
+    $otp = app(DocumentOtpService::class)->issue(
+        $documentId,
+        auth()->id(),
+        DocumentOtpService::ACTION_CONFIRM
+    );
+
+    return test()->postJson(route('documents.confirm-code', $documentId), [
+        'code' => $otp['code'],
+        'token' => $otp['token'],
+    ]);
 }
