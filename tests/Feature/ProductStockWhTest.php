@@ -16,7 +16,7 @@ function stockWhWarehouse(string $title = 'Склад', ?string $uid = 'e613c384
  * Issue #24: «Добавить товар» ro'yxati 1C ning get_stock_wh?date=&wh_code= metodidan olinadi.
  */
 test('getProductsList calls get_stock_wh with today date and warehouse uid and maps the response', function () {
-    config(['services.one_c.base_url' => 'http://one-c.test:8083']);
+    config(['services.one_c.base_url' => 'http://one-c.test:8083', 'services.one_c.basic_auth' => 'dGVzdDp0ZXN0']);
 
     Http::fake([
         'one-c.test:8083/base2/hs/CarData/get_stock_wh*' => Http::response([
@@ -124,7 +124,7 @@ test('getProductsList throws a readable error when 1C fails', function () {
 })->throws(Exception::class, 'Ошибка подключения к серверу');
 
 test('getWarehouseOsList sends warehouse uid, maps the OS register and the ETC code (issues #27, #44)', function () {
-    config(['services.one_c.base_url' => 'http://one-c.test:8083']);
+    config(['services.one_c.base_url' => 'http://one-c.test:8083', 'services.one_c.basic_auth' => 'dGVzdDp0ZXN0']);
 
     Http::fake([
         'one-c.test:8083/base2/hs/CarData/goods/goodsget_stock_leftover_os*' => Http::response([

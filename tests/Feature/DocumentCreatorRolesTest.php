@@ -240,7 +240,7 @@ test('deputy_director can store an act; it starts at its own stage and goes stra
     expect($document->author_id)->toBe($deputy->id);
     expect((bool) $document->requires_deputy_approval)->toBeTrue();
 
-    $this->postJson(route('documents.send-to-next', $document->id))->assertOk();
+    approveDocumentWithOtp($document->id)->assertOk();
 
     $document->refresh();
     expect($document->status)->toBe(4);
@@ -302,7 +302,7 @@ test('rejected act returns to its author even when the chain has no stage 1', fu
     $this->actingAs($boss);
     storeCreatorDocument($fx['type'], '2026/30007');
     $document = Documents::where('number', '2026/30007')->where('type', $fx['type']->id)->first();
-    $this->postJson(route('documents.send-to-next', $document->id))->assertOk();
+    approveDocumentWithOtp($document->id)->assertOk();
 
     $this->actingAs($fx['users']['director']);
     expect((new DocumentService($document->id))->getToCharge())->toBe($boss->id);

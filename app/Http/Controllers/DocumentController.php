@@ -8,6 +8,7 @@ use App\Models\DocumentPriority;
 use App\Models\Documents;
 use App\Models\DocumentType;
 use App\Models\User;
+use App\Services\DocumentOtpService;
 use App\Services\DocumentService;
 use App\Services\ProductService;
 use App\Services\TelegramService;
@@ -24,7 +25,8 @@ class DocumentController extends Controller
         DocumentService $documentService,
         protected WarehouseService $warehouseService,
         protected ProductService $productService,
-        protected TelegramService $telegramService
+        protected TelegramService $telegramService,
+        protected DocumentOtpService $documentOtpService
     ) {
         $this->documentService = $documentService;
     }
@@ -330,15 +332,10 @@ class DocumentController extends Controller
     public function checkSmsRequired($id)
     {
         try {
-            $documentService = new DocumentService($id);
-            $document = $documentService->document;
-
-            // Check if SMS is required for this document/user
-            // This is just a placeholder - implement your SMS logic here
-            $smsRequired = true; // You can implement your own logic here
+            new DocumentService($id);
 
             return response()->json([
-                'sms_required' => $smsRequired,
+                'sms_required' => true,
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -353,7 +350,7 @@ class DocumentController extends Controller
         $user = auth()->user();
         $request->validate([
             'document_id' => 'required|integer',
-            'type' => 'required|string',
+            'type' => 'required|string|in:'.DocumentOtpService::ACTION_CONFIRM.','.DocumentOtpService::ACTION_REJECT,
         ]);
 
         // Chat ID tekshiruvi
@@ -365,28 +362,25 @@ class DocumentController extends Controller
         }
 
         try {
-            // Generate OTP token
-            $token = bin2hex(random_bytes(16));
-            $otp = rand(100000, 999999);
-
-            // Store OTP in session or database
-            session([
-                'otp_token' => $token,
-                'otp_code' => $otp,
-                'document_id' => (int) $request->document_id,
-            ]);
-
-            Log::info('OTP sent for document: '.$request->document_id.', Code: '.$otp.', Chat ID: '.$user->chat_id);
-
-            $documentService = new DocumentService($request->document_id);
+            $documentService = new DocumentService((int) $request->document_id);
             $document = $documentService->document;
+
+            if ($request->type === DocumentOtpService::ACTION_REJECT) {
+                $documentService->ensureCanReject();
+            } else {
+                $documentService->ensureCanApprove();
+            }
+
+            $otp = $this->documentOtpService->issue($document->id, $user->id, $request->type);
 
             $sent = $this->telegramService->sendMessage(
                 $user->chat_id,
-                "Ваш код подтверждения для документа №{$document->number}: <b>{$otp}</b>"
+                "Ваш код подтверждения для документа №{$document->number}: <b>{$otp['code']}</b>"
             );
 
             if (! $sent) {
+                $this->documentOtpService->forget();
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Не удалось отправить код в Telegram. Проверьте Chat ID и убедитесь, что вы начали диалог с ботом.',
@@ -395,7 +389,7 @@ class DocumentController extends Controller
 
             return response()->json([
                 'success' => true,
-                'token' => $token,
+                'token' => $otp['token'],
                 'message' => 'Код подтверждения отправлен в Telegram',
             ]);
         } catch (\Exception $e) {
@@ -416,40 +410,18 @@ class DocumentController extends Controller
         ]);
 
         try {
-            // Debug session data
-            Log::info('OTP Verification Debug', [
-                'request_token' => $request->token,
-                'request_code' => $request->code,
-                'request_id' => $id,
-                'session_token' => session('otp_token'),
-                'session_code' => session('otp_code'),
-                'session_document_id' => session('document_id'),
-            ]);
+            $documentService = new DocumentService((int) $id);
+            $documentService->ensureCanApprove();
 
-            // Verify OTP
-            if (session('otp_token') !== $request->token ||
-                session('otp_code') != $request->code ||
-                session('document_id') != (int) $id) {
+            $this->documentOtpService->verify(
+                (int) $id,
+                auth()->id(),
+                DocumentOtpService::ACTION_CONFIRM,
+                $request->token,
+                $request->code
+            );
 
-                Log::warning('OTP Verification Failed', [
-                    'token_match' => session('otp_token') === $request->token,
-                    'code_match' => session('otp_code') == $request->code,
-                    'id_match' => session('document_id') == $id,
-                ]);
-
-                return response()->json([
-                    'errors' => ['message' => 'Неверный код подтверждения'],
-                ], 400);
-            }
-
-            // Clear OTP from session
-            session()->forget(['otp_token', 'otp_code', 'document_id']);
-
-            // Process document - send to next level
-            $documentService = new DocumentService($id);
-            $response = $documentService->sendToNext();
-
-            if ($response) {
+            if ($documentService->sendToNext()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Документ успешно отправлен следующему',
@@ -475,41 +447,18 @@ class DocumentController extends Controller
         ]);
 
         try {
-            // Debug session data
-            Log::info('OTP Rejection Debug', [
-                'request_token' => $request->token,
-                'request_code' => $request->code,
-                'request_id' => $id,
-                'request_note' => $request->note,
-                'session_token' => session('otp_token'),
-                'session_code' => session('otp_code'),
-                'session_document_id' => session('document_id'),
-            ]);
+            $documentService = new DocumentService((int) $id);
+            $documentService->ensureCanReject();
 
-            // Verify OTP
-            if (session('otp_token') !== $request->token ||
-                session('otp_code') != $request->code ||
-                session('document_id') != (int) $id) {
+            $this->documentOtpService->verify(
+                (int) $id,
+                auth()->id(),
+                DocumentOtpService::ACTION_REJECT,
+                $request->token,
+                $request->code
+            );
 
-                Log::warning('OTP Rejection Failed', [
-                    'token_match' => session('otp_token') === $request->token,
-                    'code_match' => session('otp_code') == $request->code,
-                    'id_match' => session('document_id') == $id,
-                ]);
-
-                return response()->json([
-                    'errors' => ['message' => 'Неверный код подтверждения'],
-                ], 400);
-            }
-
-            // Clear OTP from session
-            session()->forget(['otp_token', 'otp_code', 'document_id']);
-
-            // Reject document
-            $documentService = new DocumentService($id);
-            $response = $documentService->rejectDocument($request->note);
-
-            if ($response) {
+            if ($documentService->rejectDocument($request->note)) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Документ успешно отклонен',
@@ -518,29 +467,6 @@ class DocumentController extends Controller
 
             return response()->json([
                 'errors' => ['message' => 'Ошибка при отклонении документа'],
-            ], 400);
-        } catch (\Exception $e) {
-            return response()->json([
-                'errors' => ['message' => $e->getMessage()],
-            ], 400);
-        }
-    }
-
-    public function sendToNext(Request $request, $id)
-    {
-        try {
-            $documentService = new DocumentService($id);
-            $response = $documentService->sendToNext();
-
-            if ($response) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Документ успешно отправлен следующему',
-                ]);
-            }
-
-            return response()->json([
-                'errors' => ['message' => 'Ошибка при отправке документа'],
             ], 400);
         } catch (\Exception $e) {
             return response()->json([

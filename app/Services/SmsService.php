@@ -8,39 +8,48 @@ use App\Models\LogSms;
 
 class SmsService
 {
-    public LogSms|null $log;
+    public ?LogSms $log;
+
     const MESSAGE = 'document-test-';
+
     public function __construct(
         public string $phone,
-        public string $text
-    )
-    { }
-    public function sendSms(){
+        public string $text,
+        public ?string $logText = null
+    ) {}
+
+    public function sendSms()
+    {
         $this->addLog();
         $this->log->message_id = self::MESSAGE.$this->log->id;
-        $req =new SendSmsRequest($this->log->message_id,$this->phone,$this->text);
-        $conn = new SmsConnector();
+        $req = new SendSmsRequest($this->log->message_id, $this->phone, $this->text);
+        $conn = new SmsConnector;
         $result = $conn->send($req);
         $this->log->response = $result->json();
         $this->updateLog();
         $this->decodeResponse();
+
         return $this->log->response;
     }
-    public function decodeResponse(){
-        $this->log->message_id_in = $this->log->response['message_id']??null;
-        $this->log->query_code = $this->log->response['query_code']??null;
-        $this->log->query_state = $this->log->response['query_state']??null;
+
+    public function decodeResponse()
+    {
+        $this->log->message_id_in = $this->log->response['message_id'] ?? null;
+        $this->log->query_code = $this->log->response['query_code'] ?? null;
+        $this->log->query_state = $this->log->response['query_state'] ?? null;
     }
-    private function addLog(){
-        $log = new LogSms();
+
+    private function addLog()
+    {
+        $log = new LogSms;
         $log->phone = $this->phone;
-        $log->text = $this->text;
+        $log->text = $this->logText ?? $this->text;
         $log->save();
         $this->log = $log;
     }
+
     private function updateLog(): void
     {
         $this->log->save();
     }
-
 }

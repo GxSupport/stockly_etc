@@ -104,6 +104,8 @@ export default function DocumentForm({
     // Yaratuvchi o'zi Зам директор bo'lsa, o'zini o'ziga tasdiqlatish mantiqsiz — belgi ko'rsatilmaydi,
     // bosqich backendda baribir saqlanadi (issue #30)
     const isDeputyCreator = auth.user?.type === 'deputy_director';
+    // 1C dan qayta yuklash faqat boshqaruv rollariga ruxsat etilgan (server ham 403 qaytaradi)
+    const canSyncFromOneC = ['admin', 'director', 'buxgalter'].includes(auth.user?.type);
     const [isMainToolFromService, setIsMainToolFromService] = useState(true);
     const [mainToolOption, setMainToolOption] = useState<DynamicSearchableSelectOption | undefined>(undefined);
     const [osSelectKey, setOsSelectKey] = useState(0);
@@ -500,43 +502,10 @@ export default function DocumentForm({
         }));
     };
 
-    const handleSendToNext = async () => {
+    const handleSendToNext = () => {
         if (!data.id) return;
 
-        setSendingToNext(true);
-        try {
-            // Check if SMS confirmation is required
-            const smsCheck = await axios.get(`/documents/${data.id}/check-sms`);
-
-            if (smsCheck.data.sms_required) {
-                setShowSmsModal(true);
-            } else {
-                // Send directly without SMS
-                await sendToNextLevel();
-            }
-        } catch (error) {
-            console.error('Error checking SMS requirement:', error);
-        } finally {
-            setSendingToNext(false);
-        }
-    };
-
-    const sendToNextLevel = async () => {
-        if (!data.id) return;
-
-        try {
-            const response = await axios.post(`/documents/${data.id}/send-to-next`);
-            if (response.data.success) {
-                router.visit('/documents', {
-                    preserveState: false,
-                    onSuccess: () => {
-                        // Show success message
-                    },
-                });
-            }
-        } catch (error) {
-            console.error('Error sending to next level:', error);
-        }
+        setShowSmsModal(true);
     };
 
     const handleSmsSuccess = () => {
@@ -736,6 +705,7 @@ export default function DocumentForm({
                                             Вручную
                                         </Button>
                                     )}
+                                    {canSyncFromOneC && (
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -748,6 +718,7 @@ export default function DocumentForm({
                                         <RefreshCw className={`h-4 w-4 ${refreshingWarehouseList ? 'animate-spin' : ''}`} />
                                         {refreshingWarehouseList ? 'Обновление...' : 'Обновить'}
                                     </Button>
+                                    )}
                                 </div>
                                 {warehouseListMessage && <div className="text-xs text-muted-foreground">{warehouseListMessage}</div>}
                                 {productsResetMessage && <div className="text-xs text-amber-600">{productsResetMessage}</div>}
@@ -769,6 +740,7 @@ export default function DocumentForm({
                                         paginated={true}
                                         className="flex-1"
                                     />
+                                    {canSyncFromOneC && (
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -781,6 +753,7 @@ export default function DocumentForm({
                                         <RefreshCw className={`h-4 w-4 ${refreshingOsList ? 'animate-spin' : ''}`} />
                                         {refreshingOsList ? 'Обновление...' : 'Обновить'}
                                     </Button>
+                                    )}
                                     {data.main_tool && (
                                         <Button
                                             type="button"
@@ -824,7 +797,7 @@ export default function DocumentForm({
                         <div className="flex items-center justify-between">
                             <CardTitle>{isDismantlingDocument ? 'Товар Демонтажа' : 'Товары'}</CardTitle>
                             <div className="flex gap-2">
-                                {isDirectWorkflowType && (
+                                {isDirectWorkflowType && canSyncFromOneC && (
                                     <Button
                                         type="button"
                                         variant="outline"

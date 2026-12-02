@@ -134,7 +134,7 @@ test('storeBasicResources upserts items and removes stale records', function () 
 });
 
 test('fetchAllBasicResourcesFromApi requests the whole OS register with the all-zero warehouse uid', function () {
-    config(['services.one_c.base_url' => 'http://one-c.test:8083']);
+    config(['services.one_c.base_url' => 'http://one-c.test:8083', 'services.one_c.basic_auth' => 'dGVzdDp0ZXN0']);
 
     Http::fake([
         'one-c.test:8083/base2/hs/CarData/goods/goodsget_stock_leftover_os*' => Http::response(
