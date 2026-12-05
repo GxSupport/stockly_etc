@@ -52,13 +52,22 @@ export default function Departments({ departments, total, page, perPage, search 
         router.get('/departments', { search: searchQuery || undefined, page: newPage }, { preserveState: false });
     };
 
-    const handleDeactivate = (id: number) => {
-        setLocalDepartments((prev) => prev.map((dept) => (dept.id === id ? { ...dept, is_active: false } : dept)));
+    const setActive = (id: number, isActive: boolean) => {
+        setLocalDepartments((prev) => prev.map((dept) => (dept.id === id ? { ...dept, is_active: isActive } : dept)));
+        router.patch(
+            `/departments/${id}/active`,
+            { is_active: isActive },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onError: () => setLocalDepartments((prev) => prev.map((dept) => (dept.id === id ? { ...dept, is_active: !isActive } : dept))),
+            },
+        );
     };
 
-    const handleActivate = (id: number) => {
-        setLocalDepartments((prev) => prev.map((dept) => (dept.id === id ? { ...dept, is_active: true } : dept)));
-    };
+    const handleDeactivate = (id: number) => setActive(id, false);
+
+    const handleActivate = (id: number) => setActive(id, true);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

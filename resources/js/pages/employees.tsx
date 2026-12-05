@@ -67,13 +67,22 @@ export default function Employees({ employees, total, page, perPage, search, rol
         router.get('/employees', { search: searchQuery || undefined, page: newPage }, { preserveState: false });
     };
 
-    const handleDeactivate = (id: number) => {
-        setLocalEmployees((prev) => prev.map((emp) => (emp.id === id ? { ...emp, is_active: false } : emp)));
+    const setActive = (id: number, isActive: boolean) => {
+        setLocalEmployees((prev) => prev.map((emp) => (emp.id === id ? { ...emp, is_active: isActive } : emp)));
+        router.patch(
+            `/employees/${id}/active`,
+            { is_active: isActive },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onError: () => setLocalEmployees((prev) => prev.map((emp) => (emp.id === id ? { ...emp, is_active: !isActive } : emp))),
+            },
+        );
     };
 
-    const handleActivate = (id: number) => {
-        setLocalEmployees((prev) => prev.map((emp) => (emp.id === id ? { ...emp, is_active: true } : emp)));
-    };
+    const handleDeactivate = (id: number) => setActive(id, false);
+
+    const handleActivate = (id: number) => setActive(id, true);
 
     const handleEdit = (id: number) => {
         router.visit(`/employees/${id}/edit`);

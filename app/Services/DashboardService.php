@@ -324,6 +324,8 @@ class DashboardService
 
     /**
      * Hujjatlarni holatlar bo'yicha bitta so'rovda sanaydi.
+     * Har bir hujjat faqat bitta holatga tushadi (tugallangan → qaytarilgan → qoralama → yuborilgan),
+     * shuning uchun holatlar yig'indisi har doim jami songa teng.
      *
      * @param  Builder<Documents>  $query
      * @return array{total: int, draft: int, sent: int, returned: int, finished: int}
@@ -333,10 +335,10 @@ class DashboardService
         $row = (clone $query)
             ->toBase()
             ->selectRaw('COUNT(*) as total')
-            ->selectRaw('SUM(CASE WHEN is_draft = 1 THEN 1 ELSE 0 END) as draft')
-            ->selectRaw('SUM(CASE WHEN is_draft = 0 AND is_finished = 0 AND is_returned = 0 THEN 1 ELSE 0 END) as sent')
-            ->selectRaw('SUM(CASE WHEN is_returned = 1 THEN 1 ELSE 0 END) as returned')
             ->selectRaw('SUM(CASE WHEN is_finished = 1 THEN 1 ELSE 0 END) as finished')
+            ->selectRaw('SUM(CASE WHEN COALESCE(is_finished, 0) = 0 AND is_returned = 1 THEN 1 ELSE 0 END) as returned')
+            ->selectRaw('SUM(CASE WHEN COALESCE(is_finished, 0) = 0 AND COALESCE(is_returned, 0) = 0 AND is_draft = 1 THEN 1 ELSE 0 END) as draft')
+            ->selectRaw('SUM(CASE WHEN COALESCE(is_finished, 0) = 0 AND COALESCE(is_returned, 0) = 0 AND COALESCE(is_draft, 0) = 0 THEN 1 ELSE 0 END) as sent')
             ->first();
 
         return [

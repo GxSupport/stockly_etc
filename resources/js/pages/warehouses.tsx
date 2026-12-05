@@ -64,13 +64,23 @@ export default function Warehouses({ warehouses, total, page, perPage, search }:
         router.get('/warehouses', { search: searchQuery || undefined, page: newPage }, { preserveState: false });
     };
 
-    const handleDeactivate = (id: number) => {
-        setLocalWarehouses((prev) => prev.map((warehouse) => (warehouse.id === id ? { ...warehouse, is_active: false } : warehouse)));
+    const setActive = (id: number, isActive: boolean) => {
+        setLocalWarehouses((prev) => prev.map((warehouse) => (warehouse.id === id ? { ...warehouse, is_active: isActive } : warehouse)));
+        router.patch(
+            `/warehouses/${id}/active`,
+            { is_active: isActive },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onError: () =>
+                    setLocalWarehouses((prev) => prev.map((warehouse) => (warehouse.id === id ? { ...warehouse, is_active: !isActive } : warehouse))),
+            },
+        );
     };
 
-    const handleActivate = (id: number) => {
-        setLocalWarehouses((prev) => prev.map((warehouse) => (warehouse.id === id ? { ...warehouse, is_active: true } : warehouse)));
-    };
+    const handleDeactivate = (id: number) => setActive(id, false);
+
+    const handleActivate = (id: number) => setActive(id, true);
 
     const getTypeColor = (typeName?: string) => {
         switch (typeName?.toLowerCase()) {

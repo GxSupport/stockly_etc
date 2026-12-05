@@ -188,10 +188,11 @@ test('admin dashboard status breakdown and type counts match the documents table
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('stats.documents.total', (clone $documents)->count())
-            ->where('stats.documents.draft', (clone $documents)->where('is_draft', 1)->count())
+            ->where('stats.documents.draft', (clone $documents)->where('is_draft', 1)->where('is_finished', 0)->where('is_returned', 0)->count())
             ->where('stats.documents.sent', (clone $documents)->where('is_draft', 0)->where('is_finished', 0)->where('is_returned', 0)->count())
-            ->where('stats.documents.returned', (clone $documents)->where('is_returned', 1)->count())
+            ->where('stats.documents.returned', (clone $documents)->where('is_returned', 1)->where('is_finished', 0)->count())
             ->where('stats.documents.finished', (clone $documents)->where('is_finished', 1)->count())
+            ->where('stats.documents', fn ($stats) => $stats['total'] === $stats['draft'] + $stats['sent'] + $stats['returned'] + $stats['finished'])
             ->where('stats.documents_by_type', fn ($types) => collect($types)->sum('count') === (clone $documents)->count())
         );
 });

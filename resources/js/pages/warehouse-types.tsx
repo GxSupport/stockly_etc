@@ -30,41 +30,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-// Fake data for development
-const generateFakeWarehouseTypes = (page: number, perPage: number, search: string | null): PaginatedData => {
-    const allTypes = [
-        { id: 1, title: 'Основной', is_active: true },
-        { id: 2, title: 'Вспомогательный', is_active: true },
-        { id: 3, title: 'Временный', is_active: true },
-        { id: 4, title: 'Архивный', is_active: false },
-        { id: 5, title: 'Производственный', is_active: true },
-        { id: 6, title: 'Торговый', is_active: true },
-        { id: 7, title: 'Склад возврата', is_active: true },
-        { id: 8, title: 'Транзитный', is_active: false },
-        { id: 9, title: 'Холодильный', is_active: true },
-        { id: 10, title: 'Складской комплекс', is_active: true },
-        { id: 11, title: 'Распределительный', is_active: true },
-        { id: 12, title: 'Логистический', is_active: false },
-    ];
-
-    let filteredTypes = allTypes;
-    if (search) {
-        filteredTypes = allTypes.filter((type) => type.title.toLowerCase().includes(search.toLowerCase()));
-    }
-
-    const total = filteredTypes.length;
-    const startIndex = (page - 1) * perPage;
-    const warehouse_types = filteredTypes.slice(startIndex, startIndex + perPage);
-
-    return {
-        warehouse_types,
-        total,
-        page,
-        perPage,
-        search,
-    };
-};
-
 export default function WarehouseTypes({
     warehouse_types: initialWarehouseTypes = [],
     total: initialTotal = 0,
@@ -72,10 +37,8 @@ export default function WarehouseTypes({
     perPage = 10,
     search,
 }: WarehouseTypesPageProps) {
-    // Use fake data if no real data provided
-    const fakeData = generateFakeWarehouseTypes(page, perPage, search);
-    const warehouse_types = initialWarehouseTypes.length > 0 ? initialWarehouseTypes : fakeData.warehouse_types;
-    const total = initialTotal > 0 ? initialTotal : fakeData.total;
+    const warehouse_types = initialWarehouseTypes;
+    const total = initialTotal;
 
     const [localWarehouseTypes, setLocalWarehouseTypes] = useState<WarehouseType[]>(warehouse_types);
     const [searchQuery, setSearchQuery] = useState(search || '');
@@ -97,13 +60,22 @@ export default function WarehouseTypes({
         router.get('/warehouse-types', { search: searchQuery || undefined, page: newPage }, { preserveState: false });
     };
 
-    const handleDeactivate = (id: number) => {
-        setLocalWarehouseTypes((prev) => prev.map((type) => (type.id === id ? { ...type, is_active: false } : type)));
+    const setActive = (id: number, isActive: boolean) => {
+        setLocalWarehouseTypes((prev) => prev.map((type) => (type.id === id ? { ...type, is_active: isActive } : type)));
+        router.patch(
+            `/warehouse-types/${id}/active`,
+            { is_active: isActive },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onError: () => setLocalWarehouseTypes((prev) => prev.map((type) => (type.id === id ? { ...type, is_active: !isActive } : type))),
+            },
+        );
     };
 
-    const handleActivate = (id: number) => {
-        setLocalWarehouseTypes((prev) => prev.map((type) => (type.id === id ? { ...type, is_active: true } : type)));
-    };
+    const handleDeactivate = (id: number) => setActive(id, false);
+
+    const handleActivate = (id: number) => setActive(id, true);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

@@ -33,23 +33,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/{employee}/edit', [EmployeController::class, 'edit'])->name('employees.edit');
             Route::put('/{employee}', [EmployeController::class, 'update'])->name('employees.update');
             Route::delete('/{employee}', [EmployeController::class, 'destroy'])->name('employees.destroy');
+            Route::patch('/{employee}/active', [EmployeController::class, 'setActive'])->name('employees.set-active');
         });
 
         Route::prefix('departments')->group(function () {
             Route::get('/', [DepartmentController::class, 'index'])->name('departments.index');
             Route::get('/create', [DepartmentController::class, 'create'])->name('departments.create');
             Route::post('/create', [DepartmentController::class, 'store'])->name('departments.store');
+            Route::patch('/{department}/active', [DepartmentController::class, 'setActive'])->name('departments.set-active');
         });
 
         Route::prefix('warehouses')->group(function () {
             Route::get('/create', [WarehouseController::class, 'create'])->name('warehouses.create');
             Route::post('/create', [WarehouseController::class, 'store'])->name('warehouses.store');
+            Route::patch('/{warehouse}/active', [WarehouseController::class, 'setActive'])->name('warehouses.set-active');
         });
 
         Route::prefix('warehouse-types')->group(function () {
             Route::get('/', [WarehouseTypeController::class, 'index'])->name('warehouse-types.index');
             Route::get('/create', [WarehouseTypeController::class, 'create'])->name('warehouse-types.create');
             Route::post('/create', [WarehouseTypeController::class, 'store'])->name('warehouse-types.store');
+            Route::patch('/{warehouseType}/active', [WarehouseTypeController::class, 'setActive'])->name('warehouse-types.set-active');
         });
 
         Route::prefix('document-types')->group(function () {

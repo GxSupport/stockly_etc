@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::index
-* @see app/Http/Controllers/DepartmentController.php:18
+* @see app/Http/Controllers/DepartmentController.php:19
 * @route '/departments'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::create
-* @see app/Http/Controllers/DepartmentController.php:35
+* @see app/Http/Controllers/DepartmentController.php:36
 * @route '/departments/create'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\DepartmentController::store
-* @see app/Http/Controllers/DepartmentController.php:40
+* @see app/Http/Controllers/DepartmentController.php:41
 * @route '/departments/create'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -178,7 +178,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\DepartmentController::store
-* @see app/Http/Controllers/DepartmentController.php:40
+* @see app/Http/Controllers/DepartmentController.php:41
 * @route '/departments/create'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -187,7 +187,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DepartmentController::store
-* @see app/Http/Controllers/DepartmentController.php:40
+* @see app/Http/Controllers/DepartmentController.php:41
 * @route '/departments/create'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -197,7 +197,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\DepartmentController::store
-* @see app/Http/Controllers/DepartmentController.php:40
+* @see app/Http/Controllers/DepartmentController.php:41
 * @route '/departments/create'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\DepartmentController::store
-* @see app/Http/Controllers/DepartmentController.php:40
+* @see app/Http/Controllers/DepartmentController.php:41
 * @route '/departments/create'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -217,6 +217,96 @@ storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 store.form = storeForm
 
-const DepartmentController = { index, create, store }
+/**
+* @see \App\Http\Controllers\DepartmentController::setActive
+* @see app/Http/Controllers/DepartmentController.php:52
+* @route '/departments/{department}/active'
+*/
+export const setActive = (args: { department: number | { id: number } } | [department: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: setActive.url(args, options),
+    method: 'patch',
+})
+
+setActive.definition = {
+    methods: ["patch"],
+    url: '/departments/{department}/active',
+} satisfies RouteDefinition<["patch"]>
+
+/**
+* @see \App\Http\Controllers\DepartmentController::setActive
+* @see app/Http/Controllers/DepartmentController.php:52
+* @route '/departments/{department}/active'
+*/
+setActive.url = (args: { department: number | { id: number } } | [department: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { department: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { department: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            department: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        department: typeof args.department === 'object'
+        ? args.department.id
+        : args.department,
+    }
+
+    return setActive.definition.url
+            .replace('{department}', parsedArgs.department.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DepartmentController::setActive
+* @see app/Http/Controllers/DepartmentController.php:52
+* @route '/departments/{department}/active'
+*/
+setActive.patch = (args: { department: number | { id: number } } | [department: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: setActive.url(args, options),
+    method: 'patch',
+})
+
+/**
+* @see \App\Http\Controllers\DepartmentController::setActive
+* @see app/Http/Controllers/DepartmentController.php:52
+* @route '/departments/{department}/active'
+*/
+const setActiveForm = (args: { department: number | { id: number } } | [department: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: setActive.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DepartmentController::setActive
+* @see app/Http/Controllers/DepartmentController.php:52
+* @route '/departments/{department}/active'
+*/
+setActiveForm.patch = (args: { department: number | { id: number } } | [department: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: setActive.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+setActive.form = setActiveForm
+
+const DepartmentController = { index, create, store, setActive }
 
 export default DepartmentController

@@ -16,6 +16,7 @@ interface DocumentType {
     title: string;
     workflow_type: number;
     requires_deputy_approval: boolean;
+    is_active: boolean;
 }
 
 interface EditDocumentTypeProps {
@@ -39,6 +40,7 @@ export default function EditDocumentType({ documentType }: EditDocumentTypeProps
         title: documentType.title,
         workflow_type: documentType.workflow_type.toString(),
         requires_deputy_approval: documentType.requires_deputy_approval,
+        is_active: !!documentType.is_active,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -175,6 +177,25 @@ export default function EditDocumentType({ documentType }: EditDocumentTypeProps
                                         <InputError message={errors.requires_deputy_approval} />
                                     </div>
                                 )}
+
+                                <div className="grid gap-3">
+                                    <div className="flex items-center space-x-3 rounded-lg border p-4">
+                                        <Checkbox
+                                            id="is_active"
+                                            checked={data.is_active}
+                                            onCheckedChange={(checked) => setData('is_active', checked === true)}
+                                        />
+                                        <div className="grid gap-1">
+                                            <Label htmlFor="is_active" className="cursor-pointer font-medium">
+                                                Используется
+                                            </Label>
+                                            <p className="text-sm text-muted-foreground">
+                                                Если отключить, тип нельзя выбрать при создании нового акта. Уже созданные акты не меняются.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <InputError message={errors.is_active} />
+                                </div>
                             </div>
 
                             <div className="flex gap-4 pt-4">
