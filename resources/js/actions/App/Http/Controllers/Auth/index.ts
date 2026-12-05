@@ -1,4 +1,3 @@
-import RegisteredUserController from './RegisteredUserController'
 import AuthenticatedSessionController from './AuthenticatedSessionController'
 import PasswordResetLinkController from './PasswordResetLinkController'
 import VerifyOtpController from './VerifyOtpController'
@@ -9,7 +8,6 @@ import EmailVerificationNotificationController from './EmailVerificationNotifica
 import ConfirmablePasswordController from './ConfirmablePasswordController'
 
 const Auth = {
-    RegisteredUserController: Object.assign(RegisteredUserController, RegisteredUserController),
     AuthenticatedSessionController: Object.assign(AuthenticatedSessionController, AuthenticatedSessionController),
     PasswordResetLinkController: Object.assign(PasswordResetLinkController, PasswordResetLinkController),
     VerifyOtpController: Object.assign(VerifyOtpController, VerifyOtpController),

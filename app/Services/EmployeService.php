@@ -67,10 +67,12 @@ class EmployeService
             $this->addOrCheckUserWarehouse($user->id, $data['warehouse_id']);
         }
 
-        (new SmsService($user->phone, $this->generateOtpMessage(
-            $data['phone'],
-            $data['password']
-        )))->sendSms();
+        // Parol jurnalga (log_sms) ochiq yozilmaydi
+        (new SmsService(
+            $user->phone,
+            $this->generateOtpMessage($data['phone'], $data['password']),
+            $this->generateOtpMessage($data['phone'], '********')
+        ))->sendSms();
 
         return $user;
     }

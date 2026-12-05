@@ -449,6 +449,10 @@ class DocumentService
             throw new \Exception('Завершенный документ нельзя изменить!');
         }
 
+        if ((int) ($document->author_id ?? $document->user_id) !== (int) $this->user->id) {
+            throw new \Exception('Изменить АКТ может только его автор');
+        }
+
         $this->document = $document;
 
         DB::beginTransaction();
@@ -881,6 +885,57 @@ class DocumentService
     {
         $this->document->is_returned = 0;
         $this->document->save();
+    }
+
+    /**
+     * Joriy foydalanuvchi aktni keyingi bosqichga o'tkaza oladimi.
+     * Qoralama yoki qaytarilgan aktni faqat muallif yuboradi; yuborilgan aktni —
+     * faqat hozir shu bosqichda tasdig'i kutilayotgan foydalanuvchi.
+     *
+     * @throws \Exception
+     */
+    public function ensureCanApprove(): void
+    {
+        if ($this->document->is_finished) {
+            throw new \Exception('Документ уже завершен');
+        }
+
+        if ($this->document->is_draft || $this->document->is_returned) {
+            $ownerId = $this->document->author_id ?? $this->document->user_id;
+            if ((int) $ownerId !== (int) $this->user->id) {
+                throw new \Exception('Отправить АКТ может только его автор');
+            }
+
+            return;
+        }
+
+        if (! $this->isAwaitingCurrentUser()) {
+            throw new \Exception('Вы не можете перевести заявку на следующий этап');
+        }
+    }
+
+    /**
+     * Joriy foydalanuvchi aktni rad eta oladimi — faqat hozir tasdig'i kutilayotgan foydalanuvchi.
+     *
+     * @throws \Exception
+     */
+    public function ensureCanReject(): void
+    {
+        if ($this->document->is_finished) {
+            throw new \Exception('Документ уже завершен');
+        }
+
+        if (! $this->isAwaitingCurrentUser()) {
+            throw new \Exception('Вы не можете отказаться от этого АКТ!');
+        }
+    }
+
+    private function isAwaitingCurrentUser(): bool
+    {
+        return DocumentPriority::query()
+            ->awaitingApprovalFor($this->user)
+            ->where('document_id', $this->document->id)
+            ->exists();
     }
 
     public function sendToNext(): bool
