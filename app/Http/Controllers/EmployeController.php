@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Employee\StoreRequest;
 use App\Http\Requests\Employee\UpdateRequest;
+use App\Http\Requests\SetActiveRequest;
 use App\Models\User;
 use App\Services\DepListService;
 use App\Services\EmployeService;
 use Exception;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -136,5 +138,17 @@ class EmployeController extends Controller
         return redirect()
             ->route('employees.index')
             ->with('success', 'Сотрудник успешно удален');
+    }
+
+    public function setActive(SetActiveRequest $request, User $employee): RedirectResponse
+    {
+        if ($employee->id === $request->user()->id) {
+            return back()->with('error', 'Нельзя изменить статус собственной учётной записи');
+        }
+
+        $employee->is_active = $request->boolean('is_active');
+        $employee->save();
+
+        return back();
     }
 }
