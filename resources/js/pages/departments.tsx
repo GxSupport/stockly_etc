@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -33,7 +34,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Departments({ departments, total, page, perPage, search }: DepartmentsPageProps) {
     const [localDepartments, setLocalDepartments] = useState<Department[]>(departments);
-    const [searchQuery, setSearchQuery] = useState(search || '');
+    const { searchQuery, handleSearch } = useDebouncedSearch('/departments', search);
 
     // Update local departments when props change
     useEffect(() => {
@@ -42,11 +43,6 @@ export default function Departments({ departments, total, page, perPage, search 
 
     const totalPages = Math.ceil(total / perPage);
     const startIndex = (page - 1) * perPage;
-
-    const handleSearch = (value: string) => {
-        setSearchQuery(value);
-        router.get('/departments', { search: value, page: 1 }, { preserveState: false });
-    };
 
     const handlePageChange = (newPage: number) => {
         router.get('/departments', { search: searchQuery || undefined, page: newPage }, { preserveState: false });

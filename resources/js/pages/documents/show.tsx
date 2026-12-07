@@ -219,8 +219,8 @@ export default function ShowDocument({ document, mainToolName = null, history = 
             return (
                 <>
                     Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы были демонтированы с &quot;
-                    <span className="font-semibold break-words">{document.main_tool}</span>&quot; на баланс Материально ответственного
-                    лица <span className="font-semibold">{responsiblePerson}</span>
+                    <span className="font-semibold break-words">{document.main_tool}</span>&quot; на баланс Материально ответственного лица{' '}
+                    <span className="font-semibold">{responsiblePerson}</span>
                 </>
             );
         }
@@ -228,8 +228,8 @@ export default function ShowDocument({ document, mainToolName = null, history = 
         if (documentTypeId === 3 || typeCode === 'write_offs') {
             return (
                 <>
-                    Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы действительно пришли в непригодное
-                    состояние и их дальнейшее использование нецелесообразно. Подлежат к списанию с Материально ответственного лица{' '}
+                    Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы действительно пришли в непригодное состояние и их
+                    дальнейшее использование нецелесообразно. Подлежат к списанию с Материально ответственного лица{' '}
                     <span className="font-semibold">{responsiblePerson}</span>
                 </>
             );
@@ -238,17 +238,17 @@ export default function ShowDocument({ document, mainToolName = null, history = 
         if (typeCode === 'modernization') {
             return (
                 <>
-                    Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы были заменены в рамках модернизации
-                    оборудования. Старые материалы подлежат возврату на склад, новые материалы переданы под ответственность Материально
-                    ответственного лица <span className="font-semibold">{responsiblePerson}</span>
+                    Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы были заменены в рамках модернизации оборудования.
+                    Старые материалы подлежат возврату на склад, новые материалы переданы под ответственность Материально ответственного лица{' '}
+                    <span className="font-semibold">{responsiblePerson}</span>
                 </>
             );
         }
 
         return (
             <>
-                Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы были обработаны. Материально
-                ответственное лицо <span className="font-semibold">{responsiblePerson}</span>
+                Мы нижеподписавшиеся составили настоящий акт о том, что нижеуказанные материалы были обработаны. Материально ответственное лицо{' '}
+                <span className="font-semibold">{responsiblePerson}</span>
             </>
         );
     };
@@ -262,7 +262,7 @@ export default function ShowDocument({ document, mainToolName = null, history = 
             <Head title={`АКТ №${document.number}`} />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 {/* Print Button */}
-                <div className="print:hidden mx-auto flex w-full max-w-4xl justify-end">
+                <div className="mx-auto flex w-full max-w-4xl justify-end print:hidden">
                     {!!document.is_finished && (
                         <Button onClick={handlePrint} variant="default" className="gap-2">
                             <Printer className="h-4 w-4" />
@@ -274,12 +274,14 @@ export default function ShowDocument({ document, mainToolName = null, history = 
                 {/* Document View Container */}
                 {/* Rad etish sababi — qaytarilgan aktda muallifga aniq ko'rinishi kerak (issue #32) */}
                 {!!document.is_returned && lastReturnNote && (
-                    <div className="print:hidden mx-auto w-full max-w-4xl rounded-lg border border-red-300 bg-red-50 p-4 text-sm dark:border-red-800 dark:bg-red-950/40">
+                    <div className="mx-auto w-full max-w-4xl rounded-lg border border-red-300 bg-red-50 p-4 text-sm dark:border-red-800 dark:bg-red-950/40 print:hidden">
                         <div className="mb-1 font-semibold text-red-800 dark:text-red-200">Документ возвращён (Отказ)</div>
                         <div className="text-red-900 dark:text-red-100">
                             <span className="font-medium">
                                 {lastReturnNote.from_info?.name ?? '—'}
-                                {lastReturnNote.from_info?.type ? ` (${workerTypeLabels[lastReturnNote.from_info.type] ?? lastReturnNote.from_info.type})` : ''}
+                                {lastReturnNote.from_info?.type
+                                    ? ` (${workerTypeLabels[lastReturnNote.from_info.type] ?? lastReturnNote.from_info.type})`
+                                    : ''}
                             </span>
                             {' · '}
                             {formatDate(lastReturnNote.created_at)}
@@ -369,7 +371,7 @@ export default function ShowDocument({ document, mainToolName = null, history = 
                         )}
 
                         {/* History Section */}
-                        <div className="print:hidden mb-8">
+                        <div className="mb-8 print:hidden">
                             <Collapsible open={historyExpanded} onOpenChange={setHistoryExpanded}>
                                 <CollapsibleTrigger className="flex w-full items-center gap-2 rounded-lg p-4">
                                     <span className="font-medium">История документа</span>
@@ -396,7 +398,7 @@ export default function ShowDocument({ document, mainToolName = null, history = 
                                                                 {index === 0 ? formatDate(document.created_at) : item.created_at}
                                                             </div>
                                                             <div className="mb-1 font-medium">
-                                                                Имя: {item.user_info.name} ({getWorkerType(item.user_info.type)})
+                                                                {getWorkerType(item.user_info.type)} — {item.user_info.name}
                                                             </div>
                                                             <div className="text-sm">
                                                                 Положение дел:{' '}
@@ -457,6 +459,9 @@ export default function ShowDocument({ document, mainToolName = null, history = 
                                                     <div>{formatDate(priority.updated_at)}</div>
                                                     <div className="my-2 text-center font-bold">ПОДТВЕРЖДЕН</div>
                                                     <div>{priority.user_info.name}</div>
+                                                    <div className="text-sm text-gray-600 dark:text-gray-300">
+                                                        {getWorkerType(priority.user_role)}
+                                                    </div>
                                                 </div>
                                             ),
                                     )}
@@ -468,7 +473,7 @@ export default function ShowDocument({ document, mainToolName = null, history = 
 
                 {/* Action Buttons */}
                 {!document.is_finished && checkOrder() && (
-                    <div className="print:hidden mx-auto flex max-w-4xl gap-4">
+                    <div className="mx-auto flex max-w-4xl gap-4 print:hidden">
                         <Button onClick={() => handleConfirm('confirm')} className="min-w-[200px]" size="lg">
                             Подтвердить
                         </Button>

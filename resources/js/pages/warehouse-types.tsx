@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -41,7 +42,7 @@ export default function WarehouseTypes({
     const total = initialTotal;
 
     const [localWarehouseTypes, setLocalWarehouseTypes] = useState<WarehouseType[]>(warehouse_types);
-    const [searchQuery, setSearchQuery] = useState(search || '');
+    const { searchQuery, handleSearch } = useDebouncedSearch('/warehouse-types', search);
 
     // Update local warehouse types when props change
     useEffect(() => {
@@ -50,11 +51,6 @@ export default function WarehouseTypes({
 
     const totalPages = Math.ceil(total / perPage);
     const startIndex = (page - 1) * perPage;
-
-    const handleSearch = (value: string) => {
-        setSearchQuery(value);
-        router.get('/warehouse-types', { search: value, page: 1 }, { preserveState: false });
-    };
 
     const handlePageChange = (newPage: number) => {
         router.get('/warehouse-types', { search: searchQuery || undefined, page: newPage }, { preserveState: false });

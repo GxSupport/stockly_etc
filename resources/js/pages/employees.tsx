@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -48,7 +49,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Employees({ employees, total, page, perPage, search, roleStatistics }: EmployeesPageProps) {
     const [localEmployees, setLocalEmployees] = useState<Employee[]>(employees);
-    const [searchQuery, setSearchQuery] = useState(search || '');
+    const { searchQuery, handleSearch } = useDebouncedSearch('/employees', search);
 
     // Update local employees when props change
     useEffect(() => {
@@ -57,11 +58,6 @@ export default function Employees({ employees, total, page, perPage, search, rol
 
     const totalPages = Math.ceil(total / perPage);
     const startIndex = (page - 1) * perPage;
-
-    const handleSearch = (value: string) => {
-        setSearchQuery(value);
-        router.get('/employees', { search: value, page: 1 }, { preserveState: false });
-    };
 
     const handlePageChange = (newPage: number) => {
         router.get('/employees', { search: searchQuery || undefined, page: newPage }, { preserveState: false });

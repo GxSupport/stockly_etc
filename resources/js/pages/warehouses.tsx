@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
@@ -45,7 +46,7 @@ export default function Warehouses({ warehouses, total, page, perPage, search }:
     const { auth } = usePage<SharedData>().props;
     const canManage = ['admin', 'director', 'buxgalter'].includes(auth.user.type);
     const [localWarehouses, setLocalWarehouses] = useState<Warehouse[]>(warehouses);
-    const [searchQuery, setSearchQuery] = useState(search || '');
+    const { searchQuery, handleSearch } = useDebouncedSearch('/warehouses', search);
 
     // Update local warehouses when props change
     useEffect(() => {
@@ -54,11 +55,6 @@ export default function Warehouses({ warehouses, total, page, perPage, search }:
 
     const totalPages = Math.ceil(total / perPage);
     const startIndex = (page - 1) * perPage;
-
-    const handleSearch = (value: string) => {
-        setSearchQuery(value);
-        router.get('/warehouses', { search: value, page: 1 }, { preserveState: false });
-    };
 
     const handlePageChange = (newPage: number) => {
         router.get('/warehouses', { search: searchQuery || undefined, page: newPage }, { preserveState: false });

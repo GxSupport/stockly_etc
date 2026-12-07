@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -35,7 +36,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function DocumentTypes({ document_types, total, page = 1, perPage = 10, search }: DocumentTypesPageProps) {
     const [localDocumentTypes, setLocalDocumentTypes] = useState<DocumentType[]>(document_types);
-    const [searchQuery, setSearchQuery] = useState(search || '');
+    const { searchQuery, handleSearch } = useDebouncedSearch('/document-types', search);
 
     // Update local document types when props change
     useEffect(() => {
@@ -44,11 +45,6 @@ export default function DocumentTypes({ document_types, total, page = 1, perPage
 
     const totalPages = Math.ceil(total / perPage);
     const startIndex = (page - 1) * perPage;
-
-    const handleSearch = (value: string) => {
-        setSearchQuery(value);
-        router.get('/document-types', { search: value, page: 1 }, { preserveState: false });
-    };
 
     const handlePageChange = (newPage: number) => {
         router.get('/document-types', { search: searchQuery || undefined, page: newPage }, { preserveState: false });

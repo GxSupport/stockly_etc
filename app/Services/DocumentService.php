@@ -930,6 +930,40 @@ class DocumentService
         }
     }
 
+    /**
+     * Joriy foydalanuvchi aktni ko'ra oladimi: muallif, tasdiqlash zanjiri ishtirokchisi
+     * (roli yoki shaxsan tayinlangani bo'yicha) yoki boshqaruv roli.
+     */
+    public function canView(): bool
+    {
+        if ($this->isOwnedByCurrentUser() || in_array($this->user->type, ['admin', 'director', 'buxgalter'], true)) {
+            return true;
+        }
+
+        // Zanjirning birinchi bosqichi muallifniki: u rol bo'yicha mos kelgan boshqa xodimga ochilmaydi
+        $authorOrdering = DocumentPriority::query()->where('document_id', $this->document->id)->min('ordering');
+
+        return DocumentPriority::query()
+            ->where('document_id', $this->document->id)
+            ->where(function ($query) use ($authorOrdering) {
+                $query->where('user_id', $this->user->id)
+                    ->orWhere(function ($query) use ($authorOrdering) {
+                        $query->whereNull('user_id')
+                            ->where('user_role', $this->user->type)
+                            ->where('ordering', '>', $authorOrdering);
+                    });
+            })
+            ->exists();
+    }
+
+    /**
+     * Aktni faqat muallifi tahrirlaydi.
+     */
+    public function isOwnedByCurrentUser(): bool
+    {
+        return (int) ($this->document->author_id ?? $this->document->user_id) === (int) $this->user->id;
+    }
+
     private function isAwaitingCurrentUser(): bool
     {
         return DocumentPriority::query()
