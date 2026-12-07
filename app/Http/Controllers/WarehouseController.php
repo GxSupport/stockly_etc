@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WarehouseController extends Controller
 {
@@ -24,7 +25,8 @@ class WarehouseController extends Controller
         $list = $this->warehouseService->list(
             $request->input('page', 1),
             $request->input('perPage', 10),
-            $request->input('search', null)
+            $request->input('search', null),
+            $request->boolean('duplicates')
         );
 
         return Inertia::render('warehouses', [
@@ -33,7 +35,26 @@ class WarehouseController extends Controller
             'page' => $list['page'],
             'perPage' => $list['perPage'],
             'search' => $request->input('search', null),
+            'duplicates' => $request->boolean('duplicates'),
         ]);
+    }
+
+    /**
+     * Kodi takrorlanadigan skladlar ro'yxati (CSV) — 1С tomoniga berish uchun.
+     */
+    public function exportRepeatedCodes(): StreamedResponse
+    {
+        return response()->streamDownload(function () {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, ['Код', 'УИД', 'Название'], ';');
+
+            foreach ($this->warehouseService->repeatedCodeWarehouses() as $warehouse) {
+                fputcsv($output, [$warehouse->code, $warehouse->uid, $warehouse->title], ';');
+            }
+
+            fclose($output);
+        }, 'sklady-povtoryayushchiesya-kody.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function search(Request $request): JsonResponse

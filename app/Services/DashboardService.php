@@ -78,7 +78,7 @@ class DashboardService
             'system' => [
                 'warehouses' => Warehouse::query()->count(),
                 'departments' => DepList::query()->count(),
-                'document_types' => DocumentType::query()->count(),
+                'document_types' => DocumentType::query()->active()->count(),
             ],
         ];
     }

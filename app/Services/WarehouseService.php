@@ -6,17 +6,26 @@ use App\Models\UserWarehouse;
 use App\Models\Warehouse;
 use App\Models\WarehouseType;
 use GuzzleHttp\Client;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\LazyCollection;
 
 class WarehouseService
 {
-    public function list($page = 1, $perPage = 10, $search = null): array
+    /**
+     * @param  bool  $duplicatesOnly  faqat kodi boshqa skladda ham uchraydigan skladlar (issue #59)
+     */
+    public function list($page = 1, $perPage = 10, $search = null, bool $duplicatesOnly = false): array
     {
         $query = Warehouse::query();
         $query->with(['type_info']);
+
+        if ($duplicatesOnly) {
+            $query->whereIn('code', $this->repeatedCodesQuery());
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -32,12 +41,37 @@ class WarehouseService
             ->take($perPage)
             ->get();
 
+        $repeatedCodes = $this->repeatedCodesQuery()->whereIn('code', $warehouses->pluck('code'))->pluck('code')->all();
+        $warehouses->each(fn (Warehouse $warehouse) => $warehouse->setAttribute('code_repeats', in_array($warehouse->code, $repeatedCodes, true)));
+
         return [
             'data' => $warehouses,
             'total' => $total,
             'page' => $page,
             'perPage' => $perPage,
         ];
+    }
+
+    /**
+     * 1С da bir xil kod turli skladlarga berilgan: sinxron kaliti УИД, kod esa takrorlanishi mumkin.
+     */
+    private function repeatedCodesQuery(): Builder
+    {
+        return Warehouse::query()->select('code')->groupBy('code')->havingRaw('COUNT(*) > 1');
+    }
+
+    /**
+     * Kodi takrorlanadigan skladlar — 1С tomoniga berish uchun (kod, УИД, nom).
+     *
+     * @return LazyCollection<int, Warehouse>
+     */
+    public function repeatedCodeWarehouses(): LazyCollection
+    {
+        return Warehouse::query()
+            ->whereIn('code', $this->repeatedCodesQuery())
+            ->orderBy('code')
+            ->orderBy('title')
+            ->cursor();
     }
 
     public function create(array $data): Warehouse

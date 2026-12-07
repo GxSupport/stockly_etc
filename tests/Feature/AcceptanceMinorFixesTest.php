@@ -50,7 +50,7 @@ function cleanupMinorFixesFixtures(): void
 
     User::whereIn('phone', array_values(MINOR_PHONES))->delete();
     DepList::where('dep_code', 'TST-MIN')->delete();
-    Warehouse::where('code', 'TST-MIN')->delete();
+    Warehouse::whereIn('code', ['TST-MIN', 'TST-MIN-DUP', 'TST-MIN-ONE'])->delete();
     WarehouseType::where('title', 'TST-MIN')->delete();
 }
 
@@ -231,4 +231,33 @@ test('the history of an act in progress still shows only the passed stages', fun
     $history = (new DocumentService($document->id))->getHistory()['data'];
 
     expect(collect($history)->pluck('user_info.type')->all())->toBe(['frp']);
+});
+
+test('warehouses with a repeated 1C code are marked, filtered and exported (issue #59)', function () {
+    $fx = createMinorFixesFixtures();
+    Warehouse::create(['code' => 'TST-MIN-DUP', 'uid' => 'aaaaaaaa-0000-0000-0000-000000000001', 'title' => 'Повтор Самарканд', 'is_active' => 1]);
+    Warehouse::create(['code' => 'TST-MIN-DUP', 'uid' => 'aaaaaaaa-0000-0000-0000-000000000002', 'title' => 'Повтор Ургенч', 'is_active' => 1]);
+    Warehouse::create(['code' => 'TST-MIN-ONE', 'uid' => 'aaaaaaaa-0000-0000-0000-000000000003', 'title' => 'Одиночный', 'is_active' => 1]);
+
+    $this->actingAs($fx['users']['admin']);
+
+    $this->get('/warehouses?search=TST-MIN-&duplicates=1')
+        ->assertInertia(fn ($page) => $page
+            ->where('duplicates', true)
+            ->has('warehouses', 2)
+            ->where('warehouses.0.code_repeats', true));
+
+    $this->get('/warehouses?search=TST-MIN-ONE')
+        ->assertInertia(fn ($page) => $page->where('warehouses.0.code_repeats', false));
+
+    $csv = $this->get(route('warehouses.repeated-codes.export'))->assertSuccessful()->streamedContent();
+    expect($csv)->toContain('Повтор Самарканд')->toContain('Повтор Ургенч')->not->toContain('Одиночный');
+
+    $this->actingAs($fx['users']['frp'])->get(route('warehouses.repeated-codes.export'))->assertForbidden();
+});
+
+test('the browser title falls back to Stockly when the app name is left as Laravel (issue #59)', function () {
+    config(['app.name' => 'Laravel']);
+
+    $this->get(route('login'))->assertSee('<title inertia>Stockly</title>', false);
 });

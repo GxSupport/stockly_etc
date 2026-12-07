@@ -5,7 +5,12 @@ import { useEffect, useRef, useState } from 'react';
  * Ro'yxat qidiruvi: yozish to'xtagach so'rov yuboradi va sahifa holatini saqlaydi,
  * shuning uchun qidiruv maydoni fokusni yo'qotmaydi.
  */
-export function useDebouncedSearch(url: string, initialSearch: string | null, delay = 400) {
+export function useDebouncedSearch(
+    url: string,
+    initialSearch: string | null,
+    extraParams: Record<string, string | number | boolean | undefined> = {},
+    delay = 400,
+) {
     const [searchQuery, setSearchQuery] = useState(initialSearch || '');
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -25,7 +30,7 @@ export function useDebouncedSearch(url: string, initialSearch: string | null, de
         }
 
         timer.current = setTimeout(() => {
-            router.get(url, { search: value || undefined, page: 1 }, { preserveState: true, preserveScroll: true, replace: true });
+            router.get(url, { ...extraParams, search: value || undefined, page: 1 }, { preserveState: true, preserveScroll: true, replace: true });
         }, delay);
     };
 
