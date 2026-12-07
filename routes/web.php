@@ -47,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/create', [WarehouseController::class, 'create'])->name('warehouses.create');
             Route::post('/create', [WarehouseController::class, 'store'])->name('warehouses.store');
             Route::patch('/{warehouse}/active', [WarehouseController::class, 'setActive'])->name('warehouses.set-active');
+            Route::get('/repeated-codes/export', [WarehouseController::class, 'exportRepeatedCodes'])->name('warehouses.repeated-codes.export');
         });
 
         Route::prefix('warehouse-types')->group(function () {

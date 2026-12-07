@@ -23,6 +23,7 @@ interface Warehouse {
     type_info: WarehouseType;
     is_active: boolean;
     comment: string | null;
+    code_repeats?: boolean;
 }
 
 interface PaginatedData {
@@ -31,6 +32,7 @@ interface PaginatedData {
     page: number;
     perPage: number;
     search: string | null;
+    duplicates: boolean;
 }
 
 type WarehousesPageProps = PaginatedData;
@@ -42,11 +44,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Warehouses({ warehouses, total, page, perPage, search }: WarehousesPageProps) {
+export default function Warehouses({ warehouses, total, page, perPage, search, duplicates }: WarehousesPageProps) {
     const { auth } = usePage<SharedData>().props;
     const canManage = ['admin', 'director', 'buxgalter'].includes(auth.user.type);
     const [localWarehouses, setLocalWarehouses] = useState<Warehouse[]>(warehouses);
-    const { searchQuery, handleSearch } = useDebouncedSearch('/warehouses', search);
+    const { searchQuery, handleSearch } = useDebouncedSearch('/warehouses', search, { duplicates: duplicates || undefined });
 
     // Update local warehouses when props change
     useEffect(() => {
@@ -57,7 +59,11 @@ export default function Warehouses({ warehouses, total, page, perPage, search }:
     const startIndex = (page - 1) * perPage;
 
     const handlePageChange = (newPage: number) => {
-        router.get('/warehouses', { search: searchQuery || undefined, page: newPage }, { preserveState: false });
+        router.get('/warehouses', { search: searchQuery || undefined, page: newPage, duplicates: duplicates || undefined }, { preserveState: false });
+    };
+
+    const toggleDuplicates = () => {
+        router.get('/warehouses', { search: searchQuery || undefined, page: 1, duplicates: duplicates ? undefined : 1 }, { preserveState: false });
     };
 
     const setActive = (id: number, isActive: boolean) => {
@@ -116,7 +122,21 @@ export default function Warehouses({ warehouses, total, page, perPage, search }:
                             onChange={(e) => handleSearch(e.target.value)}
                         />
                     </div>
+                    <Button variant={duplicates ? 'default' : 'outline'} onClick={toggleDuplicates}>
+                        Повторяющиеся коды
+                    </Button>
+                    {canManage && duplicates && (
+                        <Button variant="outline" asChild>
+                            <a href="/warehouses/repeated-codes/export">Скачать список</a>
+                        </Button>
+                    )}
                 </div>
+
+                {duplicates && (
+                    <p className="text-sm text-muted-foreground">
+                        В 1С один и тот же код присвоен разным складам. Склады различаются по УИД и названию.
+                    </p>
+                )}
 
                 <div className="rounded-md border">
                     <div className="overflow-x-auto">
@@ -141,7 +161,10 @@ export default function Warehouses({ warehouses, total, page, perPage, search }:
                                             onClick={() => router.visit(`/warehouses/${warehouse.id}`)}
                                         >
                                             <td className="h-12 px-4 align-middle">
-                                                <div className="font-mono text-sm font-medium">{warehouse.code}</div>
+                                                <div className="flex items-center gap-2 font-mono text-sm font-medium">
+                                                    {warehouse.code}
+                                                    {warehouse.code_repeats && <Badge variant="outline">код повторяется</Badge>}
+                                                </div>
                                             </td>
                                             <td className="h-12 px-4 align-middle">
                                                 <div className="font-mono text-xs whitespace-nowrap text-muted-foreground">

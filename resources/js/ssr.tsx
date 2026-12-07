@@ -3,7 +3,8 @@ import createServer from '@inertiajs/react/server';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import ReactDOMServer from 'react-dom/server';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Stockly';
+const envAppName = import.meta.env.VITE_APP_NAME;
+const appName = !envAppName || envAppName === 'Laravel' ? 'Stockly' : envAppName;
 
 createServer((page) =>
     createInertiaApp({

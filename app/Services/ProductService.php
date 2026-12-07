@@ -341,7 +341,7 @@ class ProductService
             $key = $code ?? $name;
 
             if (! isset($grouped[$key])) {
-                $grouped[$key] = ['name' => $name, 'quantity' => 0.0, 'sum' => 0.0, 'code' => $code];
+                $grouped[$key] = ['name' => $name, 'quantity' => 0.0, 'sum' => 0.0, 'code' => $code, 'measure' => $this->measureFrom($item)];
             }
             $grouped[$key]['quantity'] += $quantity;
             $grouped[$key]['sum'] += $sum;
@@ -357,7 +357,7 @@ class ProductService
             $products[] = new ProductData(
                 name: $name,
                 warehouse: $warehouseTitle,
-                measure: 'шт.',
+                measure: $totals['measure'],
                 price: $unitPrice,
                 count: $this->formatQuantity($quantity),
                 nomenclature: mb_substr((string) $key, 0, 255),
@@ -386,6 +386,23 @@ class ProductService
         }
 
         return null;
+    }
+
+    /**
+     * Tovarning 1С dagi o'lchov birligi (issue #59). 1С javobida birlik kelmasa — «шт.».
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public function measureFrom(array $item): string
+    {
+        foreach (['ЕдИзм', 'ЕдиницаИзмерения', 'ЕдиницаИзмеренияНаименование'] as $key) {
+            $measure = trim((string) ($item[$key] ?? ''));
+            if ($measure !== '') {
+                return mb_substr($measure, 0, 20);
+            }
+        }
+
+        return 'шт.';
     }
 
     /**
@@ -477,7 +494,7 @@ class ProductService
                 $products[] = new ProductData(
                     name: (string) ($value['ОсновноеСредство'] ?? ''),
                     warehouse: (string) ($value['Склад'] ?? ''),
-                    measure: 'шт.',
+                    measure: $this->measureFrom($value),
                     price: $this->numberFromStringForProduct($value['СтоимостьОстаток'] ?? null),
                     count: (string) ($value['КоличествоОстаток'] ?? ''),
                     nomenclature: (string) ($value['ОсновноеСредствоКод'] ?? ''),

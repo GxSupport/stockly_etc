@@ -209,3 +209,14 @@ test('mapStockWhItems keeps same-named products with different ETC codes apart a
     expect($products[2]->code)->toBeNull();
     expect($products[2]->nomenclature)->toBe('Зонтик');
 });
+
+test('mapStockWhItems takes the unit of measure from 1C and falls back to шт. (issue #59)', function () {
+    $products = app(ProductService::class)->mapStockWhItems([
+        ['Субконто1' => 'Кабель UTP', 'НоменклатураКод' => 'ETC000201', 'ЕдИзм' => 'м ', 'СуммаОстаток' => '250', 'КоличествоОстаток' => '12,5'],
+        ['Субконто1' => 'Розетка RJ45', 'НоменклатураКод' => 'ETC000202', 'СуммаОстаток' => '50', 'КоличествоОстаток' => '5'],
+    ], '1137', 'Склад');
+
+    expect($products[0]->measure)->toBe('м')
+        ->and($products[0]->count)->toBe('12.5')
+        ->and($products[1]->measure)->toBe('шт.');
+});
