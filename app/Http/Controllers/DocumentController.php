@@ -187,9 +187,15 @@ class DocumentController extends Controller
 
     public function show($id)
     {
-
         try {
             $documentService = new DocumentService($id);
+        } catch (\Exception $e) {
+            return redirect()->route('documents.index')->with('error', $e->getMessage());
+        }
+
+        abort_unless($documentService->canView(), 403, 'У вас нет доступа к этому АКТ.');
+
+        try {
             $document = $documentService->document;
             $documentService->markReturnedAsRead();
 
@@ -237,6 +243,13 @@ class DocumentController extends Controller
     {
         try {
             $documentService = new DocumentService($id);
+        } catch (\Exception $e) {
+            return redirect()->route('documents.index')->with('error', $e->getMessage());
+        }
+
+        abort_unless($documentService->isOwnedByCurrentUser(), 403, 'Изменить АКТ может только его автор.');
+
+        try {
             $document = $documentService->document;
             $documentService->markReturnedAsRead();
 

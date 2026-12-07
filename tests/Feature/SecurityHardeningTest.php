@@ -326,6 +326,24 @@ test('only the author can edit a draft', function () {
     expect($document->fresh()->author_id)->toBe($fx['users']['frp']->id);
 });
 
+test('an act can be opened only by its author, chain participants and management', function () {
+    $fx = createSecurityFixtures();
+    $document = makeSecurityDraft($fx);
+
+    $this->actingAs($fx['users']['other_frp'])->get(route('documents.show', $document->id))->assertForbidden();
+    $this->actingAs($fx['users']['frp'])->get(route('documents.show', $document->id))->assertSuccessful();
+    $this->actingAs($fx['users']['boss'])->get(route('documents.show', $document->id))->assertSuccessful();
+    $this->actingAs($fx['users']['admin'])->get(route('documents.show', $document->id))->assertSuccessful();
+});
+
+test('the edit page of an act opens only for its author', function () {
+    $fx = createSecurityFixtures();
+    $document = makeSecurityDraft($fx);
+
+    $this->actingAs($fx['users']['other_frp'])->get(route('documents.edit', $document->id))->assertForbidden();
+    $this->actingAs($fx['users']['boss'])->get(route('documents.edit', $document->id))->assertForbidden();
+});
+
 // ---------- Kirish ----------
 
 test('a deactivated employee cannot log in', function () {
